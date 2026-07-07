@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A premium mobile-friendly restaurant website demo for small restaurants, cafés, and food brands." />
+  <title>Ember & Thyme | Premium Restaurant Website</title>
+  <style>
+    :root {
+      --bg: #110c09;
+      --bg-soft: #1b120d;
+      --card: rgba(255, 246, 236, 0.08);
+      --card-solid: #20150f;
+      --text: #fff7ec;
+      --muted: #d7bda3;
+      --brand: #ff9f43;
+      --brand-2: #d94f22;
+      --cream: #fff0dc;
+      --line: rgba(255, 240, 220, 0.14);
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+      --radius: 30px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,159,67,0.22), transparent 34rem),
+        radial-gradient(circle at 90% 20%, rgba(217,79,34,0.14), transparent 26rem),
+        linear-gradient(180deg, #120b08 0%, #0c0806 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .container { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(17, 12, 9, 0.76);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      font-size: 1.2rem;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #1a0e07;
+      box-shadow: 0 12px 30px rgba(255, 159, 67, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta,
+    .btn.primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #160b05;
+      box-shadow: 0 18px 40px rgba(255, 159, 67, 0.22);
+    }
+
+    .nav-cta {
+      padding: 10px 16px;
+      border-radius: 999px;
+      color: #160b05 !important;
+    }
+
+    .menu-button {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+      font-size: 1.35rem;
+    }
+
+    .hero {
+      padding: 76px 0 52px;
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 42px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-bottom: 18px;
+    }
+
+    .pulse {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 0 6px rgba(255,159,67,0.15);
+    }
+
+    h1 {
+      font-size: clamp(3rem, 9vw, 6.2rem);
+      line-height: 0.9;
+      letter-spacing: -0.09em;
+      max-width: 790px;
+    }
+
+    h1 span, h2 span { color: var(--brand); }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 660px;
+      margin: 24px 0 30px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 13px; }
+
+    .btn {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-weight: 900;
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .hero-visual {
+      position: relative;
+      min-height: 520px;
+    }
+
+    .plate {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--line);
+      border-radius: 44px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255,255,255,0.1), transparent 28%),
+        linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .plate::before {
+      content: "";
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      background:
+        radial-gradient(circle at 40% 35%, #fff7ef 0 10%, #f3c18b 11% 18%, #9e341a 19% 48%, #2b120b 49% 70%, transparent 71%),
+        conic-gradient(from 40deg, #d94f22, #ff9f43, #7c2614, #d94f22);
+      box-shadow: inset 0 0 0 24px rgba(255,255,255,0.08), 0 30px 70px rgba(0,0,0,0.35);
+    }
+
+    .plate::after {
+      content: "Chef's signature • KSh 950";
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 28px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(12, 8, 6, 0.72);
+      backdrop-filter: blur(16px);
+      color: var(--cream);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .floating-card {
+      position: absolute;
+      left: -18px;
+      top: 32px;
+      width: 210px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255, 246, 236, 0.1);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .floating-card strong { display: block; font-size: 1.55rem; }
+    .floating-card span { color: var(--muted); font-size: .9rem; }
+
+    section { padding: 56px 0; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      color: var(--brand);
+      font-weight: 950;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: .78rem;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: clamp(2.1rem, 5.5vw, 4.2rem);
+      line-height: .98;
+      letter-spacing: -0.07em;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      max-width: 430px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .card-icon {
+      width: 52px; height: 52px;
+      display: grid; place-items: center;
+      border-radius: 18px;
+      background: rgba(255,159,67,0.12);
+      color: var(--brand);
+      font-size: 1.5rem;
+      margin-bottom: 18px;
+    }
+
+    .card h3 { font-size: 1.25rem; margin-bottom: 8px; }
+    .card p, .menu-item p, .quote p { color: var(--muted); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .menu-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .dish {
+      width: 58px; height: 58px;
+      display: grid; place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,159,67,.22), rgba(217,79,34,.12));
+      font-size: 1.5rem;
+    }
+
+    .price {
+      color: var(--brand);
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .about-box {
+      padding: 30px;
+      border-radius: 34px;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.035));
+      box-shadow: var(--shadow);
+    }
+
+    .about-box p { color: var(--muted); margin-top: 14px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+    }
+
+    .stat strong { display: block; font-size: 1.5rem; color: var(--brand); }
+    .stat span { color: var(--muted); font-size: .9rem; }
+
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .quote {
+      padding: 26px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+
+    .quote strong { display: block; margin-top: 16px; }
+
+    .contact {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .contact-details {
+      padding: 28px;
+      border-radius: 30px;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+
+    .contact-details p { color: var(--muted); margin-top: 10px; }
+
+    form {
+      display: grid;
+      gap: 12px;
+      padding: 24px;
+      border-radius: 30px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: var(--shadow);
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 15px 16px;
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: rgba(255,159,67,0.65);
+    }
+
+    textarea { min-height: 120px; resize: vertical; }
+
+    button.submit {
+      border: 0;
+      border-radius: 999px;
+      min-height: 50px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #160b05;
+      font-weight: 950;
+      cursor: pointer;
+    }
+
+    .whatsapp {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      padding: 13px 17px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: white;
+      font-weight: 950;
+      box-shadow: 0 18px 45px rgba(0,0,0,.35);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    @media (max-width: 860px) {
+      .menu-button { display: block; }
+
+      .nav-links {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        top: 82px;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: rgba(17, 12, 9, 0.96);
+        box-shadow: var(--shadow);
+      }
+
+      .nav-links.open { display: flex; }
+
+      .hero, .split, .contact { grid-template-columns: 1fr; }
+      .hero { padding-top: 48px; }
+      .hero-visual { min-height: 420px; }
+      .floating-card { left: 16px; top: 18px; width: 190px; }
+      .cards, .menu-grid, .quote-grid { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 10px; }
+      .stats { grid-template-columns: 1fr; }
+      .menu-item { grid-template-columns: auto 1fr; }
+      .price { grid-column: 2; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav container">
+      <a class="logo" href="#"><span class="logo-mark">E</span> Ember & Thyme</a>
+      <button class="menu-button" aria-label="Open menu">☰</button>
+      <div class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#menu">Menu</a>
+        <a href="#about">About</a>
+        <a href="#contact" class="nav-cta">Reserve Table</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div>
+        <div class="badge"><span class="pulse"></span> Premium restaurant website</div>
+        <h1>Fine dining, made easy to <span>book online.</span></h1>
+        <p class="lead">A polished landing page for restaurants, cafés, and food businesses that need a professional online presence, clear menu sections, and direct customer contact.</p>
+        <div class="actions">
+          <a href="#menu" class="btn primary">Explore Menu</a>
+          <a href="#contact" class="btn secondary">Reserve a Table</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Signature dish visual">
+        <div class="plate"></div>
+        <div class="floating-card">
+          <strong>4.9★</strong>
+          <span>Customer rating</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Website sections</p>
+          <h2>Built for small food brands.</h2>
+        </div>
+        <p>Clear sections help customers understand the business fast and contact the restaurant without confusion.</p>
+      </div>
+
+      <div class="cards">
+        <article class="card"><div class="card-icon">🍽️</div><h3>Menu highlights</h3><p>Clean meal cards with prices, short descriptions, and easy scanning.</p></article>
+        <article class="card"><div class="card-icon">📱</div><h3>Mobile first</h3><p>Designed to look strong on phone screens, where most customers browse.</p></article>
+        <article class="card"><div class="card-icon">💬</div><h3>Direct contact</h3><p>Reservation form, WhatsApp button, and visible business details.</p></article>
+      </div>
+    </section>
+
+    <section id="menu" class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Featured menu</p>
+          <h2>Popular dishes.</h2>
+        </div>
+        <p>Menu content can be updated with seasonal meals, prices, and featured dishes.</p>
+      </div>
+
+      <div class="menu-grid">
+        <article class="menu-item"><div class="dish">🥩</div><div><h3>Flame Grilled Steak</h3><p>Served with herb potatoes and house sauce.</p></div><div class="price">KSh 1,650</div></article>
+        <article class="menu-item"><div class="dish">🍝</div><div><h3>Creamy Chicken Pasta</h3><p>Fresh herbs, parmesan, and grilled chicken.</p></div><div class="price">KSh 950</div></article>
+        <article class="menu-item"><div class="dish">🥗</div><div><h3>Avocado Garden Bowl</h3><p>Greens, avocado, tomato, cucumber, and dressing.</p></div><div class="price">KSh 650</div></article>
+        <article class="menu-item"><div class="dish">🍰</div><div><h3>Chocolate Dessert</h3><p>Rich chocolate slice with cream topping.</p></div><div class="price">KSh 420</div></article>
+      </div>
+    </section>
+
+    <section id="about" class="container">
+      <div class="split">
+        <div class="about-box">
+          <p class="eyebrow">About the build</p>
+          <h2>Professional structure, simple technology.</h2>
+          <p>This demo is built with HTML, CSS, and JavaScript. It is easy to customize for real restaurants, cafés, food trucks, and local delivery brands.</p>
+          <div class="stats">
+            <div class="stat"><strong>1 page</strong><span>Simple layout</span></div>
+            <div class="stat"><strong>100%</strong><span>Responsive</span></div>
+            <div class="stat"><strong>Fast</strong><span>Static site</span></div>
+          </div>
+        </div>
+        <div class="quote-grid">
+          <article class="quote"><p>“The design makes the restaurant look more premium and easy to contact.”</p><strong>Sarah K.</strong></article>
+          <article class="quote"><p>“The menu and booking sections are simple enough for customers to use quickly.”</p><strong>Brian M.</strong></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="container">
+      <div class="contact">
+        <div class="contact-details">
+          <p class="eyebrow">Contact</p>
+          <h2>Reserve or order.</h2>
+          <p><strong>Phone:</strong> +254 700 000 000</p>
+          <p><strong>Location:</strong> Murang'a, Kenya</p>
+          <p><strong>Open:</strong> Monday - Sunday, 10:00 AM - 10:00 PM</p>
+        </div>
+
+        <form>
+          <input type="text" placeholder="Your name" aria-label="Your name">
+          <input type="tel" placeholder="Phone number" aria-label="Phone number">
+          <textarea placeholder="Reservation details" aria-label="Reservation details"></textarea>
+          <button class="submit" type="submit">Send Reservation Request</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <a class="whatsapp" href="https://wa.me/254700000000" target="_blank" rel="noopener">WhatsApp</a>
+  <footer>© 2026 Ember & Thyme. Premium restaurant website by Nimrod M.</footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-button");
+    const navLinks = document.querySelector(".nav-links");
+    const form = document.querySelector("form");
+
+    menuButton.addEventListener("click", () => navLinks.classList.toggle("open"));
+    document.querySelectorAll(".nav-links a").forEach(link => {
+      link.addEventListener("click", () => navLinks.classList.remove("open"));
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      alert("Demo reservation sent. Connect this form to email, WhatsApp, or a backend.");
+    });
+  </script>
+</body>
+</html>
